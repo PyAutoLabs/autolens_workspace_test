@@ -274,10 +274,16 @@ assert (cap_24_overflow > 0) == (
     sum(rows_exceeding_24.values()) > 0
 ), "cap-24 overflow flags disagree with the 64-entry reference distribution"
 assert cap_24_overflow <= cap_16_overflow
-assert (
-    np.isnan(np.asarray(cap_16_outputs[4])).any()
-    or np.isnan(np.asarray(cap_16_outputs[8])).any()
-)
+# A row that overflows a cap takes the barycentric weights of its own Delaunay
+# simplex (PyAutoArray#722), not NaN: every weight stays finite and each
+# overflowed row still sums to one.
+for weights_index, overflow_index in ((4, 10), (8, 13)):
+    cap_16_weights = np.asarray(cap_16_outputs[weights_index])
+    cap_16_row_overflow = np.asarray(cap_16_outputs[overflow_index])
+    assert np.isfinite(cap_16_weights).all(), "cap-16 fallback rows are not finite"
+    np.testing.assert_allclose(
+        cap_16_weights[cap_16_row_overflow].sum(axis=1), 1.0, rtol=0.0, atol=1.0e-12
+    )
 assert not np.asarray(cap_32_outputs[10]).any()
 assert not np.asarray(cap_32_outputs[13]).any()
 
