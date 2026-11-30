@@ -82,7 +82,12 @@
 - misc/database/scrape/slam_general_jax # SLOW 2026-07-30 - re-measured: times out at the real 300s cap (full search, no test mode)
 - misc/database/scrape/slam_multi_one_by_one_jax # SLOW 2026-07-30 - re-measured: times out at the real 300s cap (full search, no test mode)
 - misc/database/scrape/slam_pix_jax # SLOW 2026-07-30 - re-measured: times out at the real 300s cap (full search, no test mode)
-- imaging/visualization/modeling_visualization_jit # SLOW 2026-07-30 - re-measured: times out at the 300s cap; JIT + full visualization pipeline
+# imaging/visualization/modeling_visualization_jit was parked here as SLOW
+# 2026-07-30 ("times out at the 300s cap; JIT + full visualization pipeline").
+# Refuted by CI retime run 46481541845 (2026-11-30, 5 repeats per Python leg,
+# 300s cap): cold run 199.5s on 3.12 and 215.3s on 3.13, verdict NEITHER on
+# both legs. Repeats 2-5 resume the finished search, so each leg has one cold
+# sample. Entry removed, script back in coverage (autolens_workspace_test#378).
 - interferometer/visualization/modeling_visualization_jit # SLOW 2026-07-30 - historically >300s cap; local re-measurement OOM-killed (SIGKILL) at 132s - memory-heavy interferometer JIT
 - imaging/subhalo_recovery_evidence.py # SLOW 2026-07-31 - evidence-grid acceptance test of PyAutoLens#672 (156-point one-shot + 25-point iterative-to-convergence scan): ~1-2h by design; run by hand, results recorded on the issue. Deliberately a manual validation script, not a smoke/release entry - its 300s-scale sibling imaging/subhalo_recovery.py stays the automated gate.
 
