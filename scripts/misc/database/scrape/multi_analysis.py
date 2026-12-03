@@ -6,6 +6,13 @@ Runs a simultaneous multi-wavelength SLaM pipeline using factor graphs and scrap
 the results to a database, verifying that queries and aggregator modules work correctly.
 
 Based on autolens_workspace/scripts/multi_dataset/features/slam/simultaneous.py
+
+__Env__
+
+Test-harness configuration (PyAutoHands docs/env_profile_redesign.md §10).
+Runs in test mode in every profile: it tests the scrape, not the sampler.
+
+ENV: test_mode
 """
 
 import os

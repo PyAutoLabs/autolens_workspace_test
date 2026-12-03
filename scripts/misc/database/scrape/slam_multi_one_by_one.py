@@ -6,6 +6,13 @@ Runs a SLaM pipeline on a primary dataset, then fits secondary multi-wavelength 
 with fixed mass, and scrapes results to a database for verification.
 
 Based on autolens_workspace/scripts/multi_dataset/features/slam/independent.py
+
+__Env__
+
+Test-harness configuration (PyAutoHands docs/env_profile_redesign.md §10).
+Runs in test mode in every profile: it tests the scrape, not the sampler.
+
+ENV: test_mode
 """
 
 
