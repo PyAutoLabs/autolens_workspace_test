@@ -46,6 +46,7 @@ ENV: full_datasets
 from astropy.io import fits
 import numpy as np
 from os import path
+from pathlib import Path
 import os
 
 import autofit as af
@@ -186,7 +187,13 @@ if False:
         pass
 
     agg = Aggregator.from_database(database_file)
-    agg.add_directory(path.join("output", "database", "scrape", dataset_name, name))
+    agg.add_directory(
+        al.with_test_mode_segment(Path("output"))
+        / "database"
+        / "scrape"
+        / dataset_name
+        / name
+    )
 
     assert len(agg) > 0
 

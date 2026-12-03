@@ -1,4 +1,3 @@
-# misc/database/scrape/general.py  # demoted 2026-08-23 (#267): 63.4s, of which ~72s-local is the real Nautilus search and ~3s is the database-scrape + aggregator assertions the script uniquely gate-tests. Still covered by Heart's weekly workspace-smoke.yml (Mondays 03:00 UTC, same profile) and release-integrate (PYAUTO_TEST_MODE=0, full resolution); the misc/aggregator/ trio keeps the scrape/aggregator API on this gate under test-mode fixtures. Re-promote if real-run database serialization regressions start slipping through.
 # imaging/visualization/visualization.py  # disabled: bypass mode mkdir race condition (rhayes777/PyAutoFit#1179)
 # interferometer/visualization/visualization.py  # disabled: bypass mode missing fit.png assertion (rhayes777/PyAutoFit#1179)
 # promoted 2026-09-07 (#296) — the entry below is ENABLED: imaging/jax_likelihood/delaunay.py runs in 18.7s in CI, and its absence from this gate is why jax_delaunay's six-tuple return (PyAutoArray #524) broke it silently on the weekly and integrate channels.
@@ -32,6 +31,13 @@ interferometer/subhalo_recovery_interferometer.py
 misc/aggregator/fit_imaging.py
 misc/aggregator/fit_interferometer.py
 misc/aggregator/tracer.py
+# misc/database/scrape/ runs under test mode now (PyAutoGalaxy#835), so general.py is back from its #267 demotion.
+misc/database/scrape/general.py
+misc/database/scrape/multi_analysis.py
+misc/database/scrape/scaling_relation.py
+misc/database/scrape/slam_general.py
+misc/database/scrape/slam_multi_one_by_one.py
+misc/database/scrape/slam_pix.py
 multi_galaxy/composition_mge.py
 multi_galaxy/model_fit.py
 multi_galaxy/jax_likelihood/lp.py

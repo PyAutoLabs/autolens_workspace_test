@@ -33,22 +33,7 @@ defaults:
   MPLCONFIGDIR: "/tmp/matplotlib"           # Writable config dir for matplotlib
 
 overrides:
-  # NOT migrated to an in-file declaration: this override unsets
-  # PYAUTO_DISABLE_JAX on database/scrape scripts that are NOT JAX-marked
-  # (general.py, scaling_relation.py). A `# ENV:` declaration applies to the
-  # release profile too, where PYAUTO_DISABLE_JAX defaults to "1" and the
-  # marker derivation only re-enables JAX for marked scripts — so declaring
-  # it here would flip these two scripts from numpy to JAX under release
-  # (a real behavioural change, not the provable no-op the migration requires).
-  # It therefore stays a smoke-only profile override (#187 Stage 2).
-  # All other former overrides here were pure declarable-var unsets and have
-  # migrated to in-file `# ENV:` declarations on their matched scripts.
-  - pattern: "misc/database/scrape/"
-    unset:
-      - PYAUTO_TEST_MODE
-      - PYAUTO_SMALL_DATASETS
-      - PYAUTO_DISABLE_JAX
-      - PYAUTO_FAST_PLOTS
+  # misc/database/scrape/ scripts now run under the smoke defaults above (PyAutoGalaxy#835).
 
   # Per-script timeout budget for the finite-difference gradient-certification
   # scripts (PyAutoHands#226). NOT a blanket cap raise: smoke's default stays

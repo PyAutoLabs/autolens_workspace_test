@@ -260,7 +260,6 @@ def fit():
                     redshift=redshift_lens,
                     bulge=light_result.instance.galaxies.lens.bulge,
                     disk=None,
-                    point=light_result.instance.galaxies.lens.point,
                     mass=mass_result.instance.galaxies.lens.mass,
                 ),
                 source=af.Model(
@@ -417,7 +416,7 @@ def fit():
     dataset = dataset.apply_over_sampling(over_sample_size_lp=over_sample_size)
 
     settings_search = af.SettingsSearch(
-        path_prefix=path.join("database", "scrape", "slam_multi_one_by_one_jax"),
+        path_prefix=path.join("database", "scrape", "slam_multi_one_by_one"),
         number_of_cores=1,
         session=None,
         info={"hi": "there"},
@@ -572,7 +571,7 @@ def fit():
         dataset = dataset.apply_over_sampling(over_sample_size_lp=over_sample_size)
 
         settings_search_secondary = af.SettingsSearch(
-            path_prefix=path.join("database", "scrape", "slam_multi_one_by_one_jax"),
+            path_prefix=path.join("database", "scrape", "slam_multi_one_by_one"),
             unique_tag=f"{dataset_name}_data_{dataset_waveband}",
             number_of_cores=1,
             session=None,
@@ -692,7 +691,7 @@ def fit():
 
     agg = Aggregator.from_database(database_file)
     agg.add_directory(
-        directory=path.join("output", "database", "scrape", "slam_multi_one_by_one_jax")
+        directory=al.with_test_mode_segment(Path("output")) / "database" / "scrape" / "slam_multi_one_by_one"
     )
 
     assert len(agg) > 0
