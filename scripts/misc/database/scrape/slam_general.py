@@ -6,6 +6,13 @@ Runs a SLaM pipeline (linear light profiles) and scrapes the results to a databa
 verifying that queries and aggregator modules work correctly.
 
 Based on autolens_workspace/scripts/imaging/features/linear_light_profiles/slam.py
+
+__Env__
+
+Test-harness configuration (PyAutoHands docs/env_profile_redesign.md §10).
+Runs in test mode in every profile: it tests the scrape, not the sampler.
+
+ENV: test_mode
 """
 
 from astropy.io import fits

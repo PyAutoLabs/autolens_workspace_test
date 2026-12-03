@@ -38,9 +38,10 @@ for the extra galaxy.
 __Env__
 
 Test-harness configuration (PyAutoHands docs/env_profile_redesign.md §10).
-Loads pre-committed FITS data at full resolution.
+Runs in test mode in every profile (it tests the scrape, not the sampler) and
+loads pre-committed FITS data at full resolution.
 
-ENV: full_datasets
+ENV: test_mode full_datasets
 """
 
 from astropy.io import fits

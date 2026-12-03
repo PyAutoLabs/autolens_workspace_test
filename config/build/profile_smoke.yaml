@@ -33,8 +33,6 @@ defaults:
   MPLCONFIGDIR: "/tmp/matplotlib"           # Writable config dir for matplotlib
 
 overrides:
-  # misc/database/scrape/ scripts now run under the smoke defaults above (PyAutoGalaxy#835).
-
   # Per-script timeout budget for the finite-difference gradient-certification
   # scripts (PyAutoHands#226). NOT a blanket cap raise: smoke's default stays
   # 300s (`defaults` above is silent on BUILD_SCRIPT_TIMEOUT, so every other
