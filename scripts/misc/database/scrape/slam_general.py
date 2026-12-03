@@ -336,7 +336,7 @@ def fit():
     dataset = dataset.apply_mask(mask=mask)
 
     settings_search = af.SettingsSearch(
-        path_prefix=path.join("database", "scrape", "slam_general_jax"),
+        path_prefix=path.join("database", "scrape", "slam_general"),
         number_of_cores=1,
         session=None,
         info={"hi": "there"},
@@ -407,7 +407,7 @@ def fit():
 
     agg = Aggregator.from_database(database_file)
     agg.add_directory(
-        directory=path.join("output", "database", "scrape", "slam_general_jax")
+        directory=al.with_test_mode_segment(Path("output")) / "database" / "scrape" / "slam_general"
     )
 
     assert len(agg) > 0
@@ -552,7 +552,7 @@ def fit():
     for fit_list in fit_imaging_gen:
         fit = fit_list[0]
 
-        assert fit.adapt_images is None
+        assert fit.adapt_images is not None
 
         print("FitImagingAgg Adapt Images Checked")
 

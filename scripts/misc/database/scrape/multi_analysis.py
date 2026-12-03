@@ -371,7 +371,7 @@ def fit():
         dataset_list.append(dataset)
 
     settings_search = af.SettingsSearch(
-        path_prefix=path.join("database", "scrape", "multi_analysis_jax"),
+        path_prefix=path.join("database", "scrape", "multi_analysis"),
         number_of_cores=1,
         session=None,
         info={"hi": "there"},
@@ -534,7 +534,7 @@ def fit():
 
     agg = Aggregator.from_database(database_file)
     agg.add_directory(
-        directory=path.join("output", "database", "scrape", "multi_analysis_jax")
+        directory=al.with_test_mode_segment(Path("output")) / "database" / "scrape" / "multi_analysis"
     )
 
     assert len(agg) > 0
@@ -662,9 +662,9 @@ def fit():
     for fit_list in fit_imaging_gen:
         fit = fit_list[0]
 
-        print(fit.dataset_model.grid_offset.grid_offset_1)
+        print(fit.dataset_model.grid_offset[1])
 
-        print(fit_list[0].dataset_model.grid_offset.grid_offset_1)
+        print(fit_list[0].dataset_model.grid_offset[1])
         print(fit_list[1].dataset_model.grid_offset)
 
         print("FitImagingAgg Checked")
