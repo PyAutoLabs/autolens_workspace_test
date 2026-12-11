@@ -185,11 +185,12 @@ fit_np = analysis_np.fit_from(instance=instance)
 print("NumPy fit.log_likelihood:", float(fit_np.log_likelihood))
 print("NumPy fit.figure_of_merit (log evidence):", float(fit_np.figure_of_merit))
 
-# Pinned 2026-11-26 (autolens_workspace#693): HilbertSNR(pixels=200, edge_pixels=30) defaults
-# (8-point cap, frame-independent interpolation) on the jax_test dataset, soft S/N adapt images.
+# Repinned 2026-12-11: HilbertSNR(pixels=200, edge_pixels=30) defaults after PyAutoArray#732/#734 raised the
+# peak share to peak=0.15, peak_power=4 (from 0.05, 8; the old defaults give the previous pin, -443.73145939).
+# 8-point cap, frame-independent interpolation, jax_test dataset, soft S/N adapt images.
 np.testing.assert_allclose(
     float(fit_np.figure_of_merit),
-    -443.73145939,
+    -338.58130961,
     rtol=1e-4,
     err_msg="hilbert_snr: NumPy figure of merit mismatch",
 )
