@@ -77,6 +77,7 @@
 # OPTIONAL-DEP skips — correct-as-is scripts whose third-party imports are not
 # in the validated install set.
 - misc/interop/coolest_herculens_parity.py # OPTIONAL-DEP 2026-07-24 - imports `herculens` (and `coolest`), neither of which is a PyAutoLens dependency nor in the release-validation install set; mode=release fails at `ModuleNotFoundError: No module named 'herculens'`. Script is correct and stays on disk (KEPT by #211) — run it by hand in an environment with herculens installed.
+- imaging/data_preparation/reduce_parity # OPTIONAL-DEP 2026-12-12 - PyAutoReduce bar-2 parity fits moved from PyAutoReduce prototypes/ (PyAutoReduce#102): they need archive data and a PyAutoReduce checkout (alma_g09v140_spike.py also needs `pyautoreduce` + casatools), none of which is in the release-validation install set. Run by hand; see the folder README.
 # imaging/visualization/modeling_visualization_jit was parked here as SLOW
 # 2026-07-30 ("times out at the 300s cap; JIT + full visualization pipeline").
 # Refuted by CI retime run 46481541845 (2026-11-30, 5 repeats per Python leg,
