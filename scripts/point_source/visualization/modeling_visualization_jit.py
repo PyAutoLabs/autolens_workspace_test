@@ -139,9 +139,9 @@ fit_jax = analysis.fit_from(instance)
 log_likelihood_jax = float(jax.block_until_ready(fit_jax.log_likelihood))
 print(f"  NumPy visualization log_likelihood: {float(log_likelihood_vis)}")
 print(f"  JAX fit_from log_likelihood:        {log_likelihood_jax}")
-assert isinstance(fit_jax.log_likelihood, jax.Array), (
-    f"fit_from with use_jax=True should return a JAX leaf, got {type(fit_jax.log_likelihood)}"
-)
+assert isinstance(
+    fit_jax.log_likelihood, jax.Array
+), f"fit_from with use_jax=True should return a JAX leaf, got {type(fit_jax.log_likelihood)}"
 np.testing.assert_allclose(
     float(log_likelihood_vis),
     log_likelihood_jax,

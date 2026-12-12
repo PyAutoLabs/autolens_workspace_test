@@ -74,9 +74,7 @@ def measure_ring_radius(data: np.ndarray, scale: float) -> dict:
     gy, gx = (w * yy).sum() / w.sum(), (w * xx).sum() / w.sum()
     r = np.hypot(yy - gy, xx - gx) * scale
     bins = np.arange(0.20, 0.90, 0.02)
-    prof = np.array(
-        [np.median(data[(r >= lo) & (r < lo + 0.02)]) for lo in bins]
-    )
+    prof = np.array([np.median(data[(r >= lo) & (r < lo + 0.02)]) for lo in bins])
     peak = int(np.argmax(prof[8:])) + 8  # search beyond 0.36"
     return {
         "ring_radius_arcsec": float(bins[peak] + 0.01),
@@ -94,8 +92,10 @@ def main():
     psf_full = fits.getdata(DATASET / "psf_full.fits").astype(float)
 
     ring = measure_ring_radius(data, SCALE_TRUE)
-    print(f"[check3] ring radius: {ring['ring_radius_arcsec']:.3f}\" "
-          f"(published Einstein radius ~{PUBLISHED_THETA_E}\")")
+    print(
+        f"[check3] ring radius: {ring['ring_radius_arcsec']:.3f}\" "
+        f'(published Einstein radius ~{PUBLISHED_THETA_E}")'
+    )
     (OUT / "ring_measurement.json").write_text(json.dumps(ring, indent=2))
 
     # --- 2x2 bin to 20 mas (Chen 2019) and write modeling inputs ----------
@@ -147,9 +147,7 @@ def main():
         redshift=Z_LENS,
         shear=af.Model(al.mp.ExternalShear),
     )
-    source = af.Model(
-        al.Galaxy, redshift=Z_SOURCE, bulge=af.Model(al.lp.SersicCore)
-    )
+    source = af.Model(al.Galaxy, redshift=Z_SOURCE, bulge=af.Model(al.lp.SersicCore))
     model = af.Collection(
         galaxies=af.Collection(lens=lens, source=source), fields=field
     )
@@ -169,8 +167,10 @@ def main():
     theta_e = float(mp.galaxies.lens.mass.einstein_radius)
     lo3, hi3 = (
         float(v.galaxies.lens.mass.einstein_radius)
-        for v in (samples.values_at_lower_sigma(3.0),
-                  samples.values_at_upper_sigma(3.0))
+        for v in (
+            samples.values_at_lower_sigma(3.0),
+            samples.values_at_upper_sigma(3.0),
+        )
     )
     summary = {
         "theta_e_median": theta_e,

@@ -119,7 +119,11 @@ except FileNotFoundError:
 
 agg = Aggregator.from_database(database_file)
 agg.add_directory(
-    al.with_test_mode_segment(Path("output")) / "database" / "scrape" / dataset_name / name
+    al.with_test_mode_segment(Path("output"))
+    / "database"
+    / "scrape"
+    / dataset_name
+    / name
 )
 
 assert len(agg) > 0

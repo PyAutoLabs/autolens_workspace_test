@@ -698,7 +698,10 @@ def fit():
 
     agg = Aggregator.from_database(database_file)
     agg.add_directory(
-        directory=al.with_test_mode_segment(Path("output")) / "database" / "scrape" / "slam_multi_one_by_one"
+        directory=al.with_test_mode_segment(Path("output"))
+        / "database"
+        / "scrape"
+        / "slam_multi_one_by_one"
     )
 
     assert len(agg) > 0

@@ -56,7 +56,9 @@ def _centroid(img, y0, x0, w=8):
     win = img[y0 - 12 : y0 + 13, x0 - 12 : x0 + 13]
     dy, dx = np.unravel_index(np.argmax(win), win.shape)
     y0, x0 = y0 - 12 + dy, x0 - 12 + dx
-    win = np.clip(img[y0 - w : y0 + w + 1, x0 - w : x0 + w + 1] - np.median(img), 0, None)
+    win = np.clip(
+        img[y0 - w : y0 + w + 1, x0 - w : x0 + w + 1] - np.median(img), 0, None
+    )
     yy, xx = np.mgrid[0 : 2 * w + 1, 0 : 2 * w + 1]
     return np.array(
         [y0 - w + (win * yy).sum() / win.sum(), x0 - w + (win * xx).sum() / win.sum()]
@@ -97,7 +99,7 @@ def transform_positions_to_native(positions_yx: list) -> list:
             f"anchor transform not rot270-like: |s|={abs(s):.4f}, arg={ang:.2f} deg"
         )
     out = []
-    for (y, x) in positions_yx:
+    for y, x in positions_yx:
         zl = complex(x, y) / PIXEL_SCALE  # arcsec -> px about lens centre
         zn = s * zl
         out.append(
@@ -134,9 +136,7 @@ def main(key: str):
     lens_centre_0 = af.GaussianPrior(mean=0.0, sigma=0.1)
     lens_centre_1 = af.GaussianPrior(mean=0.0, sigma=0.1)
     log10_sigma_lens = np.linspace(-2.0, np.log10(MASK_RADIUS), 30)
-    lens_gaussians = af.Collection(
-        af.Model(al.lp_linear.Gaussian) for _ in range(30)
-    )
+    lens_gaussians = af.Collection(af.Model(al.lp_linear.Gaussian) for _ in range(30))
     for i, g in enumerate(lens_gaussians):
         g.centre.centre_0 = lens_centre_0
         g.centre.centre_1 = lens_centre_1
@@ -163,9 +163,7 @@ def main(key: str):
     src_centre_0 = af.GaussianPrior(mean=0.0, sigma=0.3)
     src_centre_1 = af.GaussianPrior(mean=0.0, sigma=0.3)
     log10_sigma_src = np.linspace(-2.5, 0.0, 20)
-    src_gaussians = af.Collection(
-        af.Model(al.lp_linear.Gaussian) for _ in range(20)
-    )
+    src_gaussians = af.Collection(af.Model(al.lp_linear.Gaussian) for _ in range(20))
     for i, g in enumerate(src_gaussians):
         g.centre.centre_0 = src_centre_0
         g.centre.centre_1 = src_centre_1
@@ -184,9 +182,7 @@ def main(key: str):
     positions = al.Grid2DIrregular(positions_yx)
     analysis = al.AnalysisImaging(
         dataset=dataset,
-        positions_likelihood_list=[
-            al.PositionsLH(positions=positions, threshold=0.7)
-        ],
+        positions_likelihood_list=[al.PositionsLH(positions=positions, threshold=0.7)],
     )
 
     search = af.Nautilus(
@@ -212,12 +208,8 @@ def main(key: str):
         return lo, hi
 
     theta_e = float(mp.galaxies.lens.mass.einstein_radius)
-    te_lo1, te_hi1 = mass_param(
-        lambda v: v.galaxies.lens.mass.einstein_radius, 1.0
-    )
-    te_lo3, te_hi3 = mass_param(
-        lambda v: v.galaxies.lens.mass.einstein_radius, 3.0
-    )
+    te_lo1, te_hi1 = mass_param(lambda v: v.galaxies.lens.mass.einstein_radius, 1.0)
+    te_lo3, te_hi3 = mass_param(lambda v: v.galaxies.lens.mass.einstein_radius, 3.0)
     e1, e2 = (float(v) for v in mp.galaxies.lens.mass.ell_comps)
     ell = np.hypot(e1, e2)
     q = (1 - ell) / (1 + ell)

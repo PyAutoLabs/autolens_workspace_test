@@ -81,16 +81,12 @@ def phase_1_acquire(ms_dir: Path) -> list:
     if ms_dir:
         paths = alma_acquire.resolve_calibrated_ms(ms_dir, UIDS)
     else:
-        tarballs = alma_acquire.download_product_tarballs(
-            PROJECT, CACHE / "tarballs"
-        )
+        tarballs = alma_acquire.download_product_tarballs(PROJECT, CACHE / "tarballs")
         extracted = alma_acquire.extract_calibrated_ms_from_tarballs(
             tarballs, CACHE / "ms"
         )
         if not extracted:
-            raise SystemExit(
-                alma_acquire.restore_guidance(PROJECT, CACHE / "tarballs")
-            )
+            raise SystemExit(alma_acquire.restore_guidance(PROJECT, CACHE / "tarballs"))
         paths = alma_acquire.resolve_calibrated_ms(CACHE / "ms", UIDS)
     facts = []
     for path in paths:

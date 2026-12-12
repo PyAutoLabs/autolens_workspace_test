@@ -17,6 +17,7 @@ size datasets.
 
 ENV: jax full_datasets
 """
+
 # %matplotlib inline
 # from pyprojroot import here
 # workspace_path = str(here())
@@ -152,7 +153,9 @@ regularization = al.reg.AdaptSplit()
 
 pixelization = af.Model(
     al.Pixelization,
-    mesh=al.mesh.Delaunay(pixels=image_mesh.pixels, zeroed_pixels=image_mesh.edge_pixels),
+    mesh=al.mesh.Delaunay(
+        pixels=image_mesh.pixels, zeroed_pixels=image_mesh.edge_pixels
+    ),
     regularization=regularization,
 )
 
