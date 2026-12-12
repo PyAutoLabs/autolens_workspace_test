@@ -1,6 +1,6 @@
 """
-End-to-end test: jit-cached visualization during a real Nautilus model-fit.
-============================================================================
+End-to-end test: point-source visualization during a real JAX Nautilus model-fit.
+==================================================================================
 
 Exercises the full JAX visualization pipeline for the point-source analysis
 path: ``AnalysisPoint(use_jax=True)`` with an ``Isothermal`` lens mass and
@@ -9,17 +9,19 @@ path: ``AnalysisPoint(use_jax=True)`` with an ``Isothermal`` lens mass and
 
 This test runs in two parts:
 
-Part 1 — **Caching probe.** Calls ``analysis.fit_for_visualization(instance)``
-twice and asserts the second call is much faster than the first (confirming
-the compiled function is cached on the analysis instance, not recompiled per
-visualization call).
+Part 1 — **Visualization contract.** ``analysis.fit_for_visualization(instance)``
+builds its fit on the NumPy path whatever the likelihood backend (PyAutoLens#919:
+an eager JAX Hessian per quick update took seconds on cluster tracers). The part
+asserts the visualization fit is NumPy, that ``fit_from`` (the search's
+likelihood) is still JAX, and that the two log likelihoods agree. This covers the
+image-plane position re-solve, which #919 did not exercise.
 
 Part 2 — **Live Nautilus quick-update.** Runs a real (short) Nautilus fit.
 The live search fires quick-update visualization every
 ``iterations_per_quick_update`` likelihood evaluations; we verify that
-``fit.png`` lands on disk under the Nautilus output tree, proving the
-JIT-cached ``fit_for_visualization`` fires correctly during the live
-search callback.
+``fit.png`` lands on disk under the Nautilus output tree, proving
+``fit_for_visualization`` fires correctly during the live search callback
+of a JAX likelihood.
 
 This script deliberately opts in with
 ``AnalysisPoint(use_jax=True)``.
@@ -51,7 +53,7 @@ from os import path
 from pathlib import Path
 
 import jax
-import jax.numpy as jnp
+import numpy as np
 
 from autolens import with_test_mode_segment
 
@@ -84,7 +86,7 @@ solver = al.PointSolver.for_grid(
 
 """
 ============================================================================
-Part 1 — Caching probe
+Part 1 — Visualization contract
 ============================================================================
 
 Model: Isothermal lens mass + PointFlux source. Same tight priors as the
@@ -92,7 +94,7 @@ other point-source scripts so the prior-median instance produces multiple
 images. No free cosmology (breaks JIT via global-state distance caching).
 """
 print("\n" + "=" * 72)
-print("Part 1: Point-source caching probe")
+print("Part 1: Point-source visualization contract")
 print("=" * 72)
 
 mass = af.Model(al.mp.Isothermal)
@@ -123,29 +125,30 @@ analysis = al.AnalysisPoint(
 instance = model.instance_from_prior_medians()
 
 t0 = time.perf_counter()
-fit_1 = analysis.fit_for_visualization(instance)
-jax.block_until_ready(fit_1.log_likelihood)
+fit_vis = analysis.fit_for_visualization(instance)
+log_likelihood_vis = fit_vis.log_likelihood
 t1 = time.perf_counter()
-compile_time = t1 - t0
-print(f"First call (compile + run): {compile_time:.3f}s")
-print(f"  log_likelihood leaf type: {type(fit_1.log_likelihood).__name__}")
-assert isinstance(
-    fit_1.log_likelihood, jnp.ndarray
-), f"expected jax.Array, got {type(fit_1.log_likelihood)}"
-
-t0 = time.perf_counter()
-fit_2 = analysis.fit_for_visualization(instance)
-jax.block_until_ready(fit_2.log_likelihood)
-t1 = time.perf_counter()
-cached_time = t1 - t0
-print(f"Second call (cached):       {cached_time:.3f}s")
-print(f"Speedup:                    {compile_time / max(cached_time, 1e-9):.1f}x")
-
-assert cached_time < compile_time * 0.5, (
-    f"Cached call ({cached_time:.3f}s) not faster than compile "
-    f"({compile_time:.3f}s) — JIT cache is not being hit."
+print(f"fit_for_visualization: {t1 - t0:.3f}s")
+print(f"  log_likelihood leaf type: {type(log_likelihood_vis).__name__}")
+assert not isinstance(log_likelihood_vis, jax.Array), (
+    "fit_for_visualization returned a JAX leaf: visualization is meant to run on the "
+    "NumPy path whatever the likelihood backend (PyAutoLens#919)"
 )
-print("PASS: Point-source jit-cached fit_for_visualization works and is reused.")
+
+fit_jax = analysis.fit_from(instance)
+log_likelihood_jax = float(jax.block_until_ready(fit_jax.log_likelihood))
+print(f"  NumPy visualization log_likelihood: {float(log_likelihood_vis)}")
+print(f"  JAX fit_from log_likelihood:        {log_likelihood_jax}")
+assert isinstance(fit_jax.log_likelihood, jax.Array), (
+    f"fit_from with use_jax=True should return a JAX leaf, got {type(fit_jax.log_likelihood)}"
+)
+np.testing.assert_allclose(
+    float(log_likelihood_vis),
+    log_likelihood_jax,
+    rtol=1e-6,
+    err_msg="NumPy visualization fit disagrees with the JAX likelihood fit",
+)
+print("PASS: Point-source fit_for_visualization runs on NumPy and matches the JAX fit.")
 
 
 """
@@ -162,7 +165,6 @@ script's prior-median position can legitimately give chi² = -inf
 which would make the assertion flaky.
 """
 import time as _sanity_time
-import numpy as np  # not imported at module top in this script
 from autogalaxy.operate.lens_calc import LensCalc as _SanityLensCalc
 
 # Lensing-side sanity (SIE tracer, independent of the script's lens model).
@@ -292,6 +294,6 @@ assert len(produced_pngs) > 0, (
     "fit visualization did not fire"
 )
 print(
-    "\nPASS: jit-cached fit_for_visualization fires during Nautilus quick updates "
+    "\nPASS: fit_for_visualization fires during JAX Nautilus quick updates "
     f"for point source, fit.png written."
 )

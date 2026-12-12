@@ -30,11 +30,17 @@ where ``f`` has shape ``(n2, n1)``, ``k1`` ranges over ``-n1//2 .. n1//2-1``,
 
     image_flipped = image[::-1, :]                  # autoarray row 0 = top (y up); nufftax row 0 = mode -n2//2
     x = 2 * pi * u_lambda * pixel_scale_rad         # x is the col-axis (x) frequency
-    y = 2 * pi * v_lambda * pixel_scale_rad         # y is the row-axis (y) frequency
+    y = -2 * pi * v_lambda * pixel_scale_rad        # y is the row-axis (y) frequency; minus sign below
     offset_x = 0.5 if N_x is even else 0.0          # parity-dependent grid-centre offset:
     offset_y = 0.5 if N_y is even else 0.0          # autoarray's centre is at (N-1)/2, nufftax's mode 0 is at N//2
     shift = exp(-i * (offset_x * x + offset_y * y))
     visibilities = nufft2d2(x, y, image_flipped, eps=1e-12, isign=-1) * shift
+
+The minus sign on ``y``: ``uv_wavelengths`` follow the radio MeasurementSet
+convention, whose v axis points the opposite way to the image's y axis, so the
+image-frame frequency is ``-v`` (PyAutoArray#735/#736; the library does the same
+in ``transformer_util.uv_wavelengths_sky_frame_from``). It is written out here,
+not imported, so this recipe stays an independent check on the library.
 
 For the typical even-by-even image (e.g. 256x256), ``shift = exp(-0.5j*(x+y))``,
 which is the same expression as ``TransformerNUFFT``'s internal ``_shift``.
@@ -132,7 +138,8 @@ def visibilities_via_nufftax(
     pixel_scale_rad = pixel_scales[0] * units.arcsec.to(units.rad)
     img = jnp.asarray(image_native_2d[::-1, :].astype(np.complex128))
     x = jnp.asarray(2.0 * np.pi * uv_wavelengths[:, 0] * pixel_scale_rad)
-    y = jnp.asarray(2.0 * np.pi * uv_wavelengths[:, 1] * pixel_scale_rad)
+    # MeasurementSet v -> image-frame y frequency (see the module docstring).
+    y = jnp.asarray(-2.0 * np.pi * uv_wavelengths[:, 1] * pixel_scale_rad)
     n_y, n_x = image_native_2d.shape
     offset_x = 0.5 if n_x % 2 == 0 else 0.0
     offset_y = 0.5 if n_y % 2 == 0 else 0.0
@@ -158,7 +165,8 @@ def image_via_nufftax_adjoint(
     """
     pixel_scale_rad = pixel_scales[0] * units.arcsec.to(units.rad)
     x = jnp.asarray(2.0 * np.pi * uv_wavelengths[:, 0] * pixel_scale_rad)
-    y = jnp.asarray(2.0 * np.pi * uv_wavelengths[:, 1] * pixel_scale_rad)
+    # MeasurementSet v -> image-frame y frequency (see the module docstring).
+    y = jnp.asarray(-2.0 * np.pi * uv_wavelengths[:, 1] * pixel_scale_rad)
     n_y, n_x = shape_native
     offset_x = 0.5 if n_x % 2 == 0 else 0.0
     offset_y = 0.5 if n_y % 2 == 0 else 0.0
