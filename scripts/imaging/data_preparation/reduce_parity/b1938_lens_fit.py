@@ -124,6 +124,8 @@ def main():
         noise_map_path=OUT / "noise_map_bin2.fits",
         psf_path=OUT / "psf_bin2.fits",
         pixel_scales=scale_b,
+        # The bin2 files have no WCS or PYROWS card, which the north-up default refuses: load as on disk.
+        orientation="native",
     )
     mask = al.Mask2D.circular(
         shape_native=dataset.shape_native,

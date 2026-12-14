@@ -124,6 +124,8 @@ def main(key: str):
         noise_map_path=d / "noise_map.fits",
         psf_path=d / "psf.fits",
         pixel_scales=PIXEL_SCALE,
+        # Legacy data has no WCS/PYROWS and the anchor transform uses disk rows: compare both on disk.
+        orientation="native",
     )
     mask = al.Mask2D.circular(
         shape_native=dataset.shape_native,
