@@ -1,7 +1,8 @@
 """
 Smoke test: library latent variables produce finite values end-to-end.
 
-Builds a minimal SIE + Sersic lens model, runs a bypass-mode search via
+Builds a minimal lens model (an SIE in a ``MassSheetFrame``) and a Sersic
+source, runs a bypass-mode search via
 ``PYAUTO_TEST_MODE=2`` (env vars come from ``config/build/profile_smoke.yaml``),
 materialises the latent samples via ``analysis.compute_latent_samples``,
 and asserts every default-enabled key in ``autolens.analysis.latent.LATENT_FUNCTIONS``
@@ -10,7 +11,9 @@ is present with a finite value in a loose order-of-magnitude bracket.
 The workspace ``config/latent.yaml`` enables every entry in
 ``LATENT_FUNCTIONS`` — three raw-flux latents (instrument-input-free),
 three µJy variants (require ``magzero``, which the smoke fixture
-supplies), plus ``magnification`` and ``effective_einstein_radius``.
+supplies), ``magnification`` and ``effective_einstein_radius``, plus the two
+``mass_sheet_frame_*`` latents, which are NaN unless the lens has a
+``MassSheetFrame`` — the reason the model below uses one.
 The brackets are deliberately loose so PYAUTO_SMALL_DATASETS grid mutations
 (15x15) still yield passing values; the goal is a structural regression
 guard, not Bayesian validation.
@@ -31,7 +34,14 @@ from autolens.analysis.latent import LATENT_FUNCTIONS
 # No dataset simulation, no I/O, no PYAUTO_SMALL_DATASETS interaction.
 dataset = fixtures.make_masked_imaging_7x7()
 
-lens = af.Model(al.Galaxy, redshift=0.5, mass=al.mp.Isothermal)
+# The frame sets the mass through its `mass_offset`, so the amplitude of the profile
+# inside it is fixed.
+mass = af.Model(
+    al.mp.MassSheetFrame,
+    profile_list=[af.Model(al.mp.Isothermal, einstein_radius=1.0)],
+    theta_ap=1.0,
+)
+lens = af.Model(al.Galaxy, redshift=0.5, mass=mass)
 source = af.Model(al.Galaxy, redshift=1.0, bulge=al.lp.Sersic)
 model = af.Collection(galaxies=af.Collection(lens=lens, source=source))
 
@@ -54,6 +64,8 @@ EXPECTED_KEYS = [
     "total_source_flux_mujy",
     "magnification",
     "effective_einstein_radius",
+    "mass_sheet_frame_lambda0",
+    "mass_sheet_frame_m_ap_physical",
 ]
 
 assert sorted(EXPECTED_KEYS) == sorted(LATENT_FUNCTIONS.keys()), (

@@ -201,13 +201,26 @@ __Enabled Latent Keys__
 The key set the workspace `config/latent.yaml` switches on. A latent that comes
 back NaN is DROPPED from `latent_summary.json` (a missing key, not a null), so
 asserting the exact set is what catches a silently-dead latent.
+
+The two `MassSheetFrame` latents are enabled too, but are NaN by design for a
+lens without a frame, which is the lens both stages fit. They are therefore the
+only keys expected to be absent, and the exact-set checks below fail if either is
+written. `latent_integration_smoke_jax.py` fits a lens with a frame and asserts
+that both are written.
 """
-EXPECTED_KEYS = set(LATENT_FUNCTIONS)
+MASS_SHEET_FRAME_KEYS = {"mass_sheet_frame_lambda0", "mass_sheet_frame_m_ap_physical"}
+
 enabled = conf.instance["latent"]
-assert EXPECTED_KEYS == {key for key in LATENT_FUNCTIONS if enabled[key]}, (
+assert set(LATENT_FUNCTIONS) == {key for key in LATENT_FUNCTIONS if enabled[key]}, (
     "config/latent.yaml no longer enables every entry in LATENT_FUNCTIONS; this "
-    "script asserts the full registry is written."
+    "script asserts the full registry is written, apart from the latents of a "
+    "MassSheetFrame."
 )
+assert MASS_SHEET_FRAME_KEYS <= set(LATENT_FUNCTIONS), (
+    "a MassSheetFrame latent was renamed or removed from LATENT_FUNCTIONS; update "
+    "MASS_SHEET_FRAME_KEYS."
+)
+EXPECTED_KEYS = set(LATENT_FUNCTIONS) - MASS_SHEET_FRAME_KEYS
 
 MAGZERO = 25.0
 
@@ -502,7 +515,7 @@ def sigma_values(summary, block):
 
 def assert_full_and_finite(values, where):
     """
-    Exactly the enabled key set, every value finite and non-zero.
+    Exactly the expected key set, every value finite and non-zero.
 
     A latent that evaluates to NaN is DROPPED from the summary — it is a MISSING
     key, not a null — so the exact-set check is what catches a silently dead
