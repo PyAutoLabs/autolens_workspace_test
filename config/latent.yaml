@@ -15,6 +15,12 @@ total_lensed_source_flux_mujy: true
 total_source_flux_mujy: true
 magnification: true
 effective_einstein_radius: true
+# NaN (so dropped from the on-disk summary) unless the lens has a
+# `MassSheetFrame`. `latent_variables_smoke.py` and
+# `latent_integration_smoke_jax.py` fit one; `latent_integration_smoke.py` does
+# not, and asserts that these two keys are absent.
+mass_sheet_frame_lambda0: true
+mass_sheet_frame_m_ap_physical: true
 
 # autogalaxy library default (loaded by autonerves into the same `latent`
 # conf node) — explicitly disabled here to silence the cross-library

@@ -164,7 +164,11 @@ MAGZERO = 25.0
 """
 __Simulate__
 
-The same 40x40 0.1"/pixel SIE + shear lens and Sersic source as the NumPy leg.
+The same SIE + shear lens and Sersic source as the NumPy leg, except that the SIE
+is in a `MassSheetFrame`. Without a frame the two `mass_sheet_frame_*` latents are
+NaN and dropped, so this is the leg which checks that they reach disk. The shear
+and the source plane are in the units of the frame, for the truth and the model
+alike.
 """
 # Sized for SPEED, with one hard floor: the masked light-profile grid must
 # still resolve the tangential critical curve, or `einstein_radius_from` returns
@@ -184,6 +188,9 @@ psf = al.Convolver.from_gaussian(
 
 LENS_MASS = dict(centre=(0.0, 0.0), ell_comps=(0.05, 0.05), einstein_radius=1.0)
 LENS_SHEAR = dict(gamma_1=0.02, gamma_2=0.02)
+# `theta_ap` is the Einstein radius, so a `mass_offset` of zero is an Einstein radius
+# of 1.0".
+FRAME = dict(mass_offset=0.0, theta_ap=1.0)
 SOURCE_BULGE = dict(
     centre=(0.0, 0.0),
     ell_comps=(0.0, 0.0),
@@ -202,7 +209,7 @@ truth_lens = al.Galaxy(
     redshift=0.5,
     bulge=al.lp.Gaussian(**GAUSSIAN_INNER),
     disk=al.lp.Gaussian(**GAUSSIAN_OUTER),
-    mass=al.mp.Isothermal(**LENS_MASS),
+    mass=al.mp.MassSheetFrame(profile_list=[al.mp.Isothermal(**LENS_MASS)], **FRAME),
 )
 
 # External Shear: the tidal field of everything outside the modelled system, so it is a property of the
@@ -243,6 +250,9 @@ __Model + Assertion__
 Two free Gaussian widths with an ORDERING ASSERTION between them. The assertion
 is the whole point: it is what the latent engine's per-sample `jax.jit` used to
 choke on.
+
+The `mass_offset` of the frame is free too, so that its latents are computed from a
+traced parameter.
 """
 lens = af.Model(
     al.Galaxy,
@@ -255,7 +265,11 @@ lens = af.Model(
         al.lp.Gaussian,
         **{**GAUSSIAN_OUTER, "sigma": af.GaussianPrior(mean=0.8, sigma=0.05)},
     ),
-    mass=af.Model(al.mp.Isothermal, **LENS_MASS),
+    mass=af.Model(
+        al.mp.MassSheetFrame,
+        profile_list=[af.Model(al.mp.Isothermal, **LENS_MASS)],
+        **{**FRAME, "mass_offset": af.GaussianPrior(mean=0.0, sigma=0.05)},
+    ),
 )
 
 field = af.Model(
@@ -280,7 +294,7 @@ assert model.assertions, (
     "the model carries no assertion — this script proves nothing about the "
     "assertion-under-jit path it exists to guard."
 )
-assert model.total_free_parameters == 2, model.total_free_parameters
+assert model.total_free_parameters == 3, model.total_free_parameters
 
 """
 __Fit__
@@ -383,6 +397,12 @@ assert set(values) == EXPECTED_KEYS, (
 for key, value in values.items():
     assert math.isfinite(value), f"JAX latent '{key}' is not finite ({value})."
     assert value != 0.0, f"JAX latent '{key}' is exactly 0.0 — a dead latent."
+
+# An isothermal profile has a `lambda0` of 1/2, whatever its ellipticity.
+assert math.isclose(values["mass_sheet_frame_lambda0"], 0.5, abs_tol=1.0e-3), (
+    f"mass_sheet_frame_lambda0 is {values['mass_sheet_frame_lambda0']}, but an "
+    "isothermal profile in a MassSheetFrame has a lambda0 of 0.5."
+)
 
 """
 __No Silent Per-Sample Failures__
