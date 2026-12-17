@@ -2,7 +2,7 @@
 Jax Assertions: Elliptical Multipole (Weighted Solver)
 ======================================================
 
-Checks the weighted Galerkin solver of `al.mp.PowerLawMultipoleElliptical` (`method="weighted"`)
+Checks the weighted Fourier series solver of `al.mp.PowerLawMultipoleElliptical` (`method="weighted"`)
 under JAX, for m = 1, 3 and 4:
 
 - `jax.jit` and `jax.vmap` over the axis ratio, slope, Einstein radius and components agree with
