@@ -28,7 +28,7 @@ import autofit as af
 import autolens as al
 from autofit.non_linear.fitness import Fitness
 
-TRUTH = (-0.009, 0.018)
+TRUTH = (0.019289373153222114, 0.005737602579105126)
 COMMON = dict(
     centre=(0.02, -0.03),
     ell_comps=al.convert.ell_comps_from(axis_ratio=0.7, angle=25.0),
@@ -117,8 +117,8 @@ def main(method, dataset):
     p = np.array(model.physical_values_from_prior_medians)
     for name, value in zip(("ell_comps_0", "ell_comps_1"), COMMON["ell_comps"]):
         p[names.index(name)] = value
-    p[names.index("multipole_comps_0")] = -0.006
-    p[names.index("multipole_comps_1")] = 0.014
+    p[names.index("multipole_comps_0")] = 0.014829197608172494
+    p[names.index("multipole_comps_1")] = 0.003477772030736224
     batch = np.stack(
         (p, p + np.array([0.0005] * len(p)), p - np.array([0.0007] * len(p)))
     )
@@ -130,7 +130,7 @@ def main(method, dataset):
     # Independent absolute pin for this seeded dataset as well as backend parity.
     np.testing.assert_allclose(
         expected,
-        [4939.573143418582, 4931.037933514492, 4936.789012969721],
+        [4939.573143418582, 4938.233385894864, 4928.9519402818305],
         atol=1e-5,
         rtol=0,
     )

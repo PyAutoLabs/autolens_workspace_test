@@ -10,6 +10,8 @@ m = 1, 3 and 4:
 - `jax.jacfwd` with respect to every parameter agrees with central finite differences of the NumPy
   path, including at zero amplitude and at slope 2, where the n = 1 harmonic of m = 1 and m = 3 is
   resonant;
+- the deflections and their gradients are continuous where the position angle of the ellipse jumps
+  from 135 to -45 degrees, and for a near-circular profile do not depend on its position angle;
 - at exactly the profile centre the deflections and potential are 0 and every gradient is finite, for
   both solvers (PyAutoGalaxy#769).
 
@@ -83,6 +85,58 @@ def check_centre():
             assert np.all(np.isfinite(jacobian))
             np.testing.assert_array_equal(jacobian[:, 0, :3], 0.0)
             assert np.all(np.abs(jacobian[:, 1]).sum(axis=1) > 0.0)
+
+
+def check_position_angle():
+    """
+    The major axis of an ellipse is ambiguous by 180 degrees and undefined for a circle. Neither changes
+    the deflections or their gradient with respect to `ell_comps` and `multipole_comps`.
+
+    The slope is 2 because the Einstein radius convention of `PowerLaw`, which the multipole shares, has a
+    term in the magnitude of `ell_comps` at other slopes. Its gradient is discontinuous at a circle.
+    """
+    grid = al.Grid2DIrregular([(0.8, 0.3), (-0.4, 0.9), (0.6, -0.7)])
+
+    for m in (1, 3, 4):
+
+        def deflections_from(p, xp=jnp):
+            profile = al.mp.PowerLawMultipoleElliptical(
+                ell_comps=(p[0], p[1]),
+                einstein_radius=1.2,
+                slope=2.0,
+                multipole_comps=(p[2], p[3]),
+                m=m,
+            )
+            return profile.deflections_yx_2d_from(grid=grid, xp=xp).array
+
+        @jax.jit
+        @jax.vmap
+        def values_and_jacobian_from(p):
+            return deflections_from(p), jax.jacfwd(deflections_from)(p)
+
+        # Either side of the jump, at a low and a high ellipticity.
+        pairs = [[-e, sign * 1e-10, 0.012, 0.02] for e in (0.02, 0.4) for sign in (1, -1)]
+        # A near-circular ellipse at different position angles, including exactly circular.
+        angles = np.linspace(0.0, 2.0 * np.pi, 8, endpoint=False)
+        circles = [[1e-5 * np.sin(a), 1e-5 * np.cos(a), 0.012, 0.02] for a in angles]
+        circles.append([0.0, 0.0, 0.012, 0.02])
+
+        for batch, atol in ((pairs[:2], 1e-8), (pairs[2:], 1e-8), (circles, 1e-5)):
+            batch = np.array(batch)
+            values, jacobians = values_and_jacobian_from(jnp.asarray(batch))
+            for value, jacobian in zip(values, jacobians):
+                np.testing.assert_allclose(value, values[0], atol=atol, rtol=0)
+                np.testing.assert_allclose(
+                    jacobian, jacobians[0], atol=100 * atol, rtol=0
+                )
+
+            for p, jacobian in zip(batch, jacobians):
+                for i in range(len(p)):
+                    step = np.eye(len(p))[i] * 1e-5
+                    finite = (
+                        deflections_from(p + step, np) - deflections_from(p - step, np)
+                    ) / 2e-5
+                    np.testing.assert_allclose(jacobian[..., i], finite, atol=1e-6)
 
 
 def main():
@@ -159,6 +213,8 @@ def main():
     print(
         "PASS: m=1,3,4, traced solver and profile, vmap, zero amplitude and slope 2 gradients"
     )
+    check_position_angle()
+    print("PASS: continuous at the jump in position angle and for a circular profile")
     check_centre()
     print("PASS: exact centre values and gradients, ordinary and weighted")
 
