@@ -59,3 +59,7 @@ imaging/line_of_sight_shear.py
 misc/jax_assertions/rectangular_geometry.py
 # added 2026-11-08: jax.jit / jax.grad parity for the jax_zero_contour critical curves + caustics (eager vs jit to 1e-10; grad of caustic areas vs central FD and exact 2A/b); ~90s locally, no search, no dataset.
 misc/jax_assertions/critical_curves_zero_contour_jit_grad.py
+# added 2026-12-17: PowerLawMultipoleElliptical under JAX - both solvers vs NumPy and finite differences, the exact centre, and the imaging likelihood; no search, no dataset on disk.
+misc/jax_assertions/elliptical_multipole_jax.py
+misc/jax_assertions/elliptical_multipole_weighted.py
+imaging/jax_likelihood/elliptical_multipole.py
