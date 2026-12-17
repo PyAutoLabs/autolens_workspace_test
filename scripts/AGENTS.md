@@ -160,6 +160,7 @@ likelihoods of the same base name.
 | `imaging/jax_likelihood/delaunay.py` | Delaunay pixelization |
 | `imaging/jax_likelihood/rectangular.py` | Rectangular pixelization |
 | `imaging/jax_likelihood/mge_group.py` | MGE with extra galaxies |
+| `imaging/jax_likelihood/elliptical_multipole.py` | `PowerLaw` + `PowerLawMultipoleElliptical` with shared free macro parameters, both solver methods; `vmap`, `jit(fit_from)` and likelihood gradient |
 | `interferometer/jax_likelihood/mge.py` | MGE for interferometry |
 | `interferometer/jax_likelihood/rectangular.py` | Rectangular pixelization for interferometry |
 | `interferometer/jax_likelihood/lp.py` | Parametric Sersic source for interferometry |
