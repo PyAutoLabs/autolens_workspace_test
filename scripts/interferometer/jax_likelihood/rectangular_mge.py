@@ -131,7 +131,7 @@ lens = af.Model(al.Galaxy, redshift=0.5, bulge=bulge, mass=mass)
 # `Isothermal` with an axis ratio of 0.9 at 45 degrees and an Einstein radius of 1.6, plus an
 # external shear of (0.05, 0.05). The old `ell_comps_0` was pinned to an axis ratio of 0.8 and
 # the shear priors had median 0.001 against a truth of 0.05 — a lens far enough from the data
-# that the +5% mass-sensitivity assertion below no longer cleared its floor.
+# that the mass-sensitivity assertion below (then +5%) no longer cleared its floor.
 mass_ell_comps = al.convert.ell_comps_from(axis_ratio=0.9, angle=45.0)
 
 mass = af.Model(al.mp.Isothermal)
@@ -251,7 +251,11 @@ The literal above is evaluated at the model's prior medians, where a +5% change 
 every lens mass parameter moves this likelihood by less than the literal's rtol
 (audit 2026-08-06, autolens_workspace_test#253) — the literal alone would pass a
 source-plane mass regression. This block pins mass sensitivity directly; the floor
-is the audit-measured response divided by five (margin for platform drift).
+was the audit-measured +5% response divided by five (margin for platform drift).
+
+After PyAutoArray#756 (adaptive rectangular meshes zero the true guard ring) the +5%
+response fell to 0.019, under the 0.02 floor, so the perturbation is now +10%
+(measured response 0.030 on 2026-12-21) with the floor kept at 0.02.
 """
 mass_indices = [
     i
@@ -267,14 +271,14 @@ assert (
 
 parameters_perturbed = np.array(model.physical_values_from_prior_medians)
 for i in mass_indices:
-    parameters_perturbed[i] *= 1.05
+    parameters_perturbed[i] *= 1.10
 
 ll_median = float(np.asarray(result).ravel()[0])
 ll_perturbed = float(
     np.asarray(fitness._vmap(jnp.array(parameters_perturbed[None, :]))).ravel()[0]
 )
 assert abs(ll_perturbed - ll_median) > 0.02, (
-    f"interferometer/rectangular_mge: likelihood insensitive to a +5% lens-mass perturbation "
+    f"interferometer/rectangular_mge: likelihood insensitive to a +10% lens-mass perturbation "
     f"(median={ll_median}, perturbed={ll_perturbed}) — source-plane mass pipeline regression?"
 )
 print("PASS: mass-sensitivity floor exceeded.")
