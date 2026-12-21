@@ -100,7 +100,9 @@ MU_TOLERANCE = {
     # coarse density-adapted reconstruction under regularization, not the areas
     "RectangularRTUAdaptDensity": (0.03, 0.01),  # measured -1.82%, -0.26%
     "RectangularBilinearAdaptDensity": (0.01, 0.01),  # measured -0.61%, -0.34%
-    "RectangularBilinearAdaptImage": (0.01, 0.01),  # measured -0.57%, -0.49%
+    # lensed widened 1% -> 2% after PyAutoArray#756 (adaptive rectangular meshes zero the
+    # true guard ring): lensed mu moved -0.57% -> -1.64%
+    "RectangularBilinearAdaptImage": (0.02, 0.01),  # measured -1.64%, -0.51%
     "RectangularRTUAdaptImage": (0.01, 0.01),  # measured +0.08%, +0.12%
     # Delaunay dual areas under the Sibson interpolant: an approximation, but
     # within the 1% floor here

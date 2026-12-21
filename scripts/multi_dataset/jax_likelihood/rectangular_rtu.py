@@ -215,7 +215,8 @@ print("JAX Time Taken per Likelihood:", (time.time() - start) / batch_size)
 # linear-algebra reduction order change across JAX releases. That is convergence
 # jitter, not a correctness regression. The EXACT, JAX-version-robust check is the
 # vmap == jit round-trip asserted below.
-EXPECTED_VMAP_LOG_LIKELIHOOD = 1902.509864
+# re-pinned 2026-12-21 after PyAutoArray#756 (adaptive rectangular meshes zero the true guard ring); was 1902.509864
+EXPECTED_VMAP_LOG_LIKELIHOOD = 2696.885664
 
 np.testing.assert_allclose(
     np.array(result),
