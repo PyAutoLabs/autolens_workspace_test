@@ -25,6 +25,7 @@ multi_dataset/jax_likelihood/shared_preloads.py
 multi_dataset/jax_likelihood/mge.py
 # added 2026-12-22 (#401): the joint inversion of several exposures - parity, offset and roll conventions, mismatched meshes and reloading; ~10-20s each locally.
 multi_dataset/joint/parity.py
+multi_dataset/joint/colour.py
 multi_dataset/joint/shift_and_roll.py
 multi_dataset/joint/mismatched_mesh.py
 multi_dataset/joint/aggregator_offset.py
