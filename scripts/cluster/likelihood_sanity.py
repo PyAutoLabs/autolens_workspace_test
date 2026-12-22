@@ -10,18 +10,20 @@ Stress-test the cluster point-source likelihood path end to end:
    perturbed mass parameters.
  - Perturb each numeric mass parameter (``sigma``, ``r_core``, ``r_cut`` on every dPIE galaxy; ``mass_at_200``
    on the NFW host halo) by ε ∈ {-0.2, -0.1, -0.05, -0.01, -0.001, 0, 0.001, 0.01, 0.05, 0.1, 0.2}.
-   Assert:
-     a) For LARGE perturbations (|ε| ≥ 0.10) the truth (ε=0) chi² is strictly less than the
-        perturbed chi² for every parameter.
-     b) For LARGE perturbations chi² is monotone non-decreasing in |ε|.
 
-**Known pathology surfaced by this script**: at small perturbations (|ε| ≤ 0.05) the chi² response
-is small compared with the truth chi², so tiny perturbations to the mass model produce sub-1%
-variations in chi², which can be in either direction. ``FitPositionsSource`` uses its default
-``"jacobian"`` weighting, so for a model that reproduces the data its chi² is about the
-image-plane chi²; the truth chi² is printed per dataset so a large baseline can be traced.
-Genuine model sensitivity only emerges above ~10% perturbations, which should inform how priors
-are tightened when modelling real cluster data.
+Three things are asserted for the source-plane chi²:
+
+ a) The truth (ε=0) chi² of every dataset is no larger than the solver precision the simulator used
+    to compute its positions allows (see ``TRUTH_CHI_SQUARED_PER_IMAGE``). A larger value means the
+    truth model does not reproduce the dataset, so the sweep would be testing the wrong model.
+ b) For every parameter, the truth chi² is strictly less than the chi² at every |ε| ≥ 0.01.
+ c) For every parameter, chi² strictly increases with |ε| on each side of zero for |ε| ≥ 0.01.
+
+The image-plane chi² is held to (b) and (c) as well when ``RUN_IMAGE_PLANE`` is enabled.
+
+The |ε| = 0.001 columns are printed but not asserted on. Their chi² is only about 0.05 to 30, and
+the least sensitive parameters are then level with the truth chi² of about 0.05, which comes from the
+0.001" precision of the simulated positions and not from the lens model.
 
 Per the issue mandate: "be persistent, be nit-picking, look for obvious issues with our
 implementation."
@@ -239,7 +241,13 @@ RUN_IMAGE_PLANE = False
 
 """
 __Truth chi² (ε=0)__
+
+``simulator.py`` solves for the positions to a precision of 0.001" and the noise is 0.005", so a truth
+model which reproduces a dataset has a chi² of at most about (0.001 / 0.005)² = 0.04 per image. The
+committed dataset gives about 0.01 per image.
 """
+TRUTH_CHI_SQUARED_PER_IMAGE = (0.001 / 0.005) ** 2
+
 print("=" * 72)
 print("Truth chi² (ε=0 — should be near zero up to PointSolver precision):")
 print("=" * 72)
@@ -251,6 +259,10 @@ print(f"  FitPositionsSource     chi² = {truth_source_chi2:.6e}  ({_t_source:.2
 for dataset, source_galaxy in zip(dataset_list, source_galaxies):
     _truth_chi2 = source_chi_squared(truth_tracer, [dataset], [source_galaxy])
     print(f"    {dataset.name}: chi² = {_truth_chi2:.6e}")
+    assert _truth_chi2 <= TRUTH_CHI_SQUARED_PER_IMAGE * len(dataset.positions), (
+        f"The truth model does not reproduce {dataset.name}: its chi² of {_truth_chi2:.3e} is above "
+        "the precision of the simulated positions."
+    )
 
 if RUN_IMAGE_PLANE:
     _t0 = time.perf_counter()
@@ -273,9 +285,9 @@ produces a different chi² response.
 """
 EPSILONS = (-0.2, -0.1, -0.05, -0.01, -0.001, 0.0, 0.001, 0.01, 0.05, 0.1, 0.2)
 
-# Perturbations |ε| ≥ this threshold are considered "above the PointSolver precision floor"
-# and used for hard assertions. Smaller perturbations are reported but not asserted on.
-LARGE_PERTURB = 0.10
+# Perturbations |ε| ≥ this threshold change chi² by far more than the precision of the simulated
+# positions, and are asserted on. Smaller perturbations are reported but not asserted on.
+ASSERT_PERTURB = 0.01
 
 
 def _perturb_dpie(galaxy, param_name, epsilon):
@@ -303,10 +315,19 @@ def _perturb_dpie(galaxy, param_name, epsilon):
 
 
 def _perturb_nfw(galaxy, epsilon):
-    """Return a copy of ``galaxy`` (host halo) with mass_at_200 perturbed by factor (1+epsilon)."""
+    """Return a copy of ``galaxy`` (host halo) with mass_at_200 perturbed by factor (1+epsilon).
+
+    As for the dPIE, the profile must be REBUILT: ``kappa_s`` and ``scale_radius`` are derived from
+    ``mass_at_200`` in ``__init__``, so mutating the attribute leaves the deflections unchanged.
+    """
+    dark = galaxy.dark
     new_galaxy = copy.deepcopy(galaxy)
-    truth = new_galaxy.dark.mass_at_200
-    new_galaxy.dark.mass_at_200 = truth * (1.0 + epsilon)
+    new_galaxy.dark = al.mp.NFWMCRLudlowSph(
+        centre=dark.centre,
+        mass_at_200=dark.mass_at_200 * (1.0 + epsilon),
+        redshift_object=dark.redshift_object,
+        redshift_source=dark.redshift_source,
+    )
     return new_galaxy
 
 
@@ -388,46 +409,47 @@ __Assertions__
 
 Two invariants per chi² flavour, per parameter:
 
- 1. **Truth minimum**: the ε=0 chi² is the smallest entry in its row.
- 2. **Monotonicity**: chi² grows (or is flat) as |ε| grows on each side of zero.
+ 1. **Truth minimum**: the ε=0 chi² is strictly less than the chi² at every |ε| ≥ ``ASSERT_PERTURB``.
+ 2. **Monotonicity**: chi² strictly increases as |ε| grows beyond ``ASSERT_PERTURB`` on each side of zero.
 
-Tolerance for the truth minimum is the numerical floor at ε=0 — we use the larger of (truth chi²,
-1e-9) as the floor so noise-floor effects don't trigger false positives.
+Both comparisons are strict and have no tolerance: the smallest source-plane chi² at |ε| = 0.01 is
+about 90 times the truth chi². A row which does not change with ε also fails, because it means the perturbation never
+reached the deflections.
 """
 
 
 def _check_minimum(label, row, flavour, failures):
-    """Truth chi² must be strictly less than chi² at every |ε| ≥ LARGE_PERTURB."""
+    """Truth chi² must be strictly less than chi² at every |ε| ≥ ASSERT_PERTURB."""
     truth_idx = EPSILONS.index(0.0)
     truth_chi2 = row[truth_idx]
     for i, chi2 in enumerate(row):
         if i == truth_idx:
             continue
-        if abs(EPSILONS[i]) < LARGE_PERTURB:
+        if abs(EPSILONS[i]) < ASSERT_PERTURB:
             continue
-        if chi2 < truth_chi2 - 1e-9:
+        if chi2 <= truth_chi2:
             failures.append(
-                f"  [{flavour}] {label}: chi²(ε={EPSILONS[i]:+.3f})={chi2:.3e} < truth chi²={truth_chi2:.3e}"
+                f"  [{flavour}] {label}: chi²(ε={EPSILONS[i]:+.3f})={chi2:.3e} <= truth chi²={truth_chi2:.3e}"
             )
 
 
 def _check_monotonic(label, row, flavour, failures):
-    """Chi² must be monotone non-decreasing in |ε| at the LARGE_PERTURB scale."""
+    """Chi² must strictly increase with |ε| for |ε| ≥ ASSERT_PERTURB."""
     truth_idx = EPSILONS.index(0.0)
-    large_indices_neg = [i for i, e in enumerate(EPSILONS) if e <= -LARGE_PERTURB]
-    large_indices_pos = [i for i, e in enumerate(EPSILONS) if e >= LARGE_PERTURB]
-    # Negative side: as |ε| grows (i decreases), chi² should be non-decreasing.
+    large_indices_neg = [i for i, e in enumerate(EPSILONS) if e <= -ASSERT_PERTURB]
+    large_indices_pos = [i for i, e in enumerate(EPSILONS) if e >= ASSERT_PERTURB]
+    # Negative side: as |ε| grows (i decreases), chi² should increase.
     for i in large_indices_neg:
         if i + 1 < len(EPSILONS) and EPSILONS[i + 1] <= 0.0:
-            if row[i] < row[i + 1] - 1e-9:
+            if row[i] <= row[i + 1]:
                 failures.append(
                     f"  [{flavour}] {label}: monotonicity violation on negative-ε side at ε={EPSILONS[i]:+.3f} "
                     f"(chi²={row[i]:.3e}) vs ε={EPSILONS[i + 1]:+.3f} (chi²={row[i + 1]:.3e})"
                 )
-    # Positive side: as ε grows, chi² should be non-decreasing.
+    # Positive side: as ε grows, chi² should increase.
     for i in large_indices_pos:
         if i - 1 >= 0 and EPSILONS[i - 1] >= 0.0:
-            if row[i] < row[i - 1] - 1e-9:
+            if row[i] <= row[i - 1]:
                 failures.append(
                     f"  [{flavour}] {label}: monotonicity violation on positive-ε side at ε={EPSILONS[i]:+.3f} "
                     f"(chi²={row[i]:.3e}) vs ε={EPSILONS[i - 1]:+.3f} (chi²={row[i - 1]:.3e})"
@@ -448,29 +470,16 @@ print("=" * 72)
 print("Diagnostic report:")
 print("=" * 72)
 print(
-    "Each row shows chi² at the truth and at perturbed parameter values. The test reports "
-    "(but does not hard-fail on) violations of two invariants at |ε| ≥ "
-    f"{LARGE_PERTURB}:\n"
+    "Each row shows chi² at the truth and at perturbed parameter values. Two invariants are "
+    f"asserted at |ε| ≥ {ASSERT_PERTURB}:\n"
     "  (a) truth ε=0 chi² is the minimum,\n"
-    "  (b) chi² is monotone non-decreasing in |ε|.\n"
-    "\n"
-    "Violations at this scale indicate a chi² insensitivity that should inform priors and "
-    "PointSolver precision when modelling real cluster data."
+    "  (b) chi² strictly increases with |ε|."
 )
 print()
 
-if failures:
-    print(f"{len(failures)} violation(s) at |ε| ≥ {LARGE_PERTURB}:")
-    for line in failures:
-        print(line)
-    print()
-    print(
-        "These are NOT hard failures — they are characterised behaviour. With the default "
-        '"jacobian" weighting the source-plane chi² of a model that reproduces the data is '
-        'about the image-plane chi², i.e. ~N × (0.001" solver precision / 0.005" noise)² — '
-        "far below 1. A truth chi² many orders above that (see the per-dataset breakdown at "
-        "the top) means the truth tracer does not reproduce that dataset's positions, and the "
-        "sweep is then measuring a mis-specified model rather than the likelihood's noise floor."
-    )
-else:
-    print("No violations: truth ε=0 is the minimum and chi² is monotone in |ε|.")
+for line in failures:
+    print(line)
+
+assert not failures, f"{len(failures)} violation(s) at |ε| ≥ {ASSERT_PERTURB}."
+
+print("No violations: truth ε=0 is the minimum and chi² increases with |ε|.")
