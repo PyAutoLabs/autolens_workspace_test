@@ -23,6 +23,11 @@ misc/jax_assertions/fit_interferometer_sparse_operator.py
 interferometer/datacube/shared_preloads.py
 multi_dataset/jax_likelihood/shared_preloads.py
 multi_dataset/jax_likelihood/mge.py
+# added 2026-12-22 (#401): the joint inversion of several exposures - parity, offset and roll conventions, mismatched meshes and reloading; ~10-20s each locally.
+multi_dataset/joint/parity.py
+multi_dataset/joint/shift_and_roll.py
+multi_dataset/joint/mismatched_mesh.py
+multi_dataset/joint/aggregator_offset.py
 imaging/jax_likelihood/potential_correction.py
 interferometer/jax_likelihood/potential_correction.py
 # imaging/subhalo_recovery.py is the one-shot half of the split (#267); the iterative-LM leg lives in imaging/subhalo_recovery_iterative.py, which is deliberately NOT listed here — the weekly workspace-smoke.yml and release-integrate run every script, so it is covered on those channels.
