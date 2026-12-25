@@ -137,8 +137,6 @@ _lens_models = [
             r_cut=g.mass.r_cut,
             redshift_object=g.mass.redshift_object,
             redshift_source=g.mass.redshift_source,
-            H0=g.mass.H0,
-            Om0=g.mass.Om0,
         ),
     )
     for g in main_lens_galaxies

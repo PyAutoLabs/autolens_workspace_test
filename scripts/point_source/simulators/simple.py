@@ -50,7 +50,10 @@ source_galaxy = al.Galaxy(
     point_0=al.ps.Point(centre=(0.07, 0.07)),
 )
 
-tracer = al.Tracer(galaxies=[lens_galaxy, source_galaxy])
+# The time delays depend on the cosmology, and the literals the likelihood scripts pin were recorded with this one.
+tracer = al.Tracer(
+    galaxies=[lens_galaxy, source_galaxy], cosmology=al.cosmo.Planck15()
+)
 
 solver = al.PointSolver.for_grid(
     grid=grid, pixel_scale_precision=0.001, magnification_threshold=0.1
