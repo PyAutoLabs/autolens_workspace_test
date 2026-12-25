@@ -186,6 +186,9 @@ __Point Solver__
 
 Smaller starting grid than the workspace simulator (500×500 @ 0.1") for speed under
 ``PYAUTO_TEST_MODE``. ``magnification_threshold=0.1`` discards the central image.
+
+``plane_redshift`` must be passed for every source: without it the solver solves in the tracer's
+final plane (z=2.0), which gives source_0 (z=1.0) the image positions of a z=2.0 source.
 """
 solver = al.PointSolver.for_grid(
     grid=al.Grid2D.uniform(shape_native=(500, 500), pixel_scales=0.1),
@@ -194,21 +197,25 @@ solver = al.PointSolver.for_grid(
 )
 
 
-jitted_solve = jax.jit(
-    lambda source_plane_coordinate: solver.solve(
+def solve_positions(source_plane_coordinate, plane_redshift):
+    return solver.solve(
         tracer=tracer,
         source_plane_coordinate=source_plane_coordinate,
         xp=jnp,
+        plane_redshift=plane_redshift,
         remove_infinities=False,
     ).array
-)
+
+
+# ``plane_redshift`` selects a plane, so it is a static (compile-time) argument.
+jitted_solve = jax.jit(solve_positions, static_argnums=1)
 
 
 positions_list = []
 for i, src_galaxy in enumerate(source_galaxies):
     src_centre = src_galaxy.bulge.centre
     coord = jnp.asarray(src_centre)
-    raw = np.asarray(jitted_solve(coord))
+    raw = np.asarray(jitted_solve(coord, float(source_redshifts[i])))
     finite = ~(np.isinf(raw).any(axis=1) | np.isnan(raw).any(axis=1))
     positions_list.append(al.Grid2DIrregular(raw[finite]))
 

@@ -2,9 +2,34 @@
     "type": "instance",
     "class_path": "autolens.point.dataset.PointDataset",
     "arguments": {
+        "image_ids": null,
         "time_delays": null,
+        "redshift": 1.0,
         "fluxes": null,
-        "name": "point_0",
+        "positions": {
+            "type": "instance",
+            "class_path": "autoarray.structures.grids.irregular_2d.Grid2DIrregular",
+            "arguments": {
+                "values": {
+                    "type": "ndarray",
+                    "array": [
+                        [
+                            -5.240625,
+                            -6.93451799884477
+                        ],
+                        [
+                            -0.16562500000000002,
+                            11.010250055405283
+                        ],
+                        [
+                            -0.15078125,
+                            -0.3378401184554919
+                        ]
+                    ],
+                    "dtype": "float64"
+                }
+            }
+        },
         "positions_noise_map": {
             "type": "instance",
             "class_path": "autoarray.structures.arrays.irregular.ArrayIrregular",
@@ -20,32 +45,8 @@
                 }
             }
         },
-        "positions": {
-            "type": "instance",
-            "class_path": "autoarray.structures.grids.irregular_2d.Grid2DIrregular",
-            "arguments": {
-                "values": {
-                    "type": "ndarray",
-                    "array": [
-                        [
-                            -11.165625,
-                            -18.56902803281134
-                        ],
-                        [
-                            -0.0390625,
-                            -0.12358904199840427
-                        ],
-                        [
-                            3.00859375,
-                            23.4498930819527
-                        ]
-                    ],
-                    "dtype": "float64"
-                }
-            }
-        },
-        "redshift": 1.0,
         "fluxes_noise_map": null,
-        "time_delays_noise_map": null
+        "time_delays_noise_map": null,
+        "name": "point_0"
     }
 }
