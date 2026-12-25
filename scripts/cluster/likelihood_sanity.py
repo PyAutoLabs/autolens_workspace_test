@@ -305,8 +305,6 @@ def _perturb_dpie(galaxy, param_name, epsilon):
         r_cut=mass.r_cut,
         redshift_object=mass.redshift_object,
         redshift_source=mass.redshift_source,
-        H0=mass.H0,
-        Om0=mass.Om0,
     )
     kwargs[param_name] = kwargs[param_name] * (1.0 + epsilon)
     new_galaxy = copy.deepcopy(galaxy)

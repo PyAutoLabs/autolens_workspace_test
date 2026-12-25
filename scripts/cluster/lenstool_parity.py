@@ -101,8 +101,8 @@ for emass in (0.05, 0.2, 0.4, 0.6):
     assert abs(mp_ell._ellip() / epot_lenstool - 1.0) < 1e-10
 print("  emass -> epot = (1-sqrt(1-e^2))/e = |ell_comps|  OK for e in {0.05..0.6}")
 
-# Default-class equivalence: the default (Lenstool-native) constructor with flat H0/Om0
-# must reproduce the from_lenstool conversion under the same background cosmology.
+# Default-class equivalence: the default (Lenstool-native) constructor, which is not given a
+# cosmology, must reproduce the from_lenstool conversion under the default one.
 mp_default = al.mp.dPIEMassSph(
     sigma=sigma_lt,
     r_core=0.5,
@@ -116,7 +116,7 @@ mp_flat = al.mp.dPIEMassB0Sph.from_lenstool(
     r_cut=40.0,
     redshift_object=z_l,
     redshift_source=z_s,
-    cosmology=ag.cosmo.FlatLambdaCDM(),
+    cosmology=ag.cosmo.default_cosmology(),
 )
 assert abs(mp_default.b0 / mp_flat.b0 - 1.0) < 1e-10
 print("  default dPIEMassSph(sigma, r_core, r_cut) == dPIEMassB0Sph.from_lenstool  OK")

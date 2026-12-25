@@ -208,6 +208,7 @@ analysis_np = al.AnalysisPoint(
     fit_positions_cls=al.FitPositionsSourceSolved,
     fit_flux_cls=al.FitFluxesSolved,
     fit_time_delays_cls=al.FitTimeDelaysSolved,
+    cosmology=al.cosmo.Planck15(),
     use_jax=False,
 )
 fit_np = analysis_np.fit_from(instance=instance)
@@ -215,8 +216,9 @@ log_likelihood_np = float(fit_np.log_likelihood)
 print("NumPy fit.log_likelihood:", log_likelihood_np)
 
 # This is the Path-A *cosmology-dropped* reference value (model_jit has no
-# cosmology component, so AnalysisPoint falls back to its internal default
-# rather than the vmap model's free H0=75 prior median) — it is NOT expected
+# cosmology component, so AnalysisPoint uses the cosmology it is given, the
+# Planck15 the dataset was simulated with, rather than the vmap model's free
+# H0=75 prior median) — it is NOT expected
 # to match the vmap literal above; see the H0-matched parity check below.
 EXPECTED_EAGER_LOG_LIKELIHOOD_FLUXES_TIME_DELAYS = -133.0115150576916
 

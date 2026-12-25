@@ -2,34 +2,10 @@
     "type": "instance",
     "class_path": "autolens.point.dataset.PointDataset",
     "arguments": {
-        "image_ids": null,
-        "time_delays": null,
         "redshift": 1.0,
-        "fluxes": null,
-        "positions": {
-            "type": "instance",
-            "class_path": "autoarray.structures.grids.irregular_2d.Grid2DIrregular",
-            "arguments": {
-                "values": {
-                    "type": "ndarray",
-                    "array": [
-                        [
-                            -5.240625,
-                            -6.93451799884477
-                        ],
-                        [
-                            -0.16562500000000002,
-                            11.010250055405283
-                        ],
-                        [
-                            -0.15078125,
-                            -0.3378401184554919
-                        ]
-                    ],
-                    "dtype": "float64"
-                }
-            }
-        },
+        "name": "point_0",
+        "fluxes_noise_map": null,
+        "time_delays_noise_map": null,
         "positions_noise_map": {
             "type": "instance",
             "class_path": "autoarray.structures.arrays.irregular.ArrayIrregular",
@@ -45,8 +21,33 @@
                 }
             }
         },
-        "fluxes_noise_map": null,
-        "time_delays_noise_map": null,
-        "name": "point_0"
-    }
+        "positions": {
+            "type": "instance",
+            "class_path": "autoarray.structures.grids.irregular_2d.Grid2DIrregular",
+            "arguments": {
+                "values": {
+                    "type": "ndarray",
+                    "array": [
+                        [
+                            -5.21875,
+                            -6.877685081721417
+                        ],
+                        [
+                            -0.1625,
+                            10.961536126442411
+                        ],
+                        [
+                            -0.15234375,
+                            -0.34054644784231825
+                        ]
+                    ],
+                    "dtype": "float64"
+                }
+            }
+        },
+        "fluxes": null,
+        "image_ids": null,
+        "time_delays": null
+    },
+    "SMALLDAT": false
 }
