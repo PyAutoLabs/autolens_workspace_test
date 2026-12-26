@@ -289,8 +289,9 @@ print("JAX Time Taken per Likelihood:", (time.time() - start) / batch_size)
 
 np.testing.assert_allclose(
     np.array(result),
-    # re-pinned 2026-12-21 after PyAutoArray#756 (adaptive rectangular meshes zero the true guard ring); was 691.280323 (pinned 2026-11-09, PyAutoArray#682)
-    738.218796,
+    # re-pinned 2026-12-26 after PyAutoGalaxy#926 (the dataset is simulated with the default cosmology, now Planck18); was 738.218796
+    # (pinned 2026-12-21, PyAutoArray#756: adaptive rectangular meshes zero the true guard ring)
+    738.103341,
     rtol=1e-4,
     err_msg="rectangular_dspl: JAX vmap likelihood mismatch",
 )
